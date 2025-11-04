@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浮动文字窗口</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* 隐藏滚动条 */
+            height: 100vh;
+            background: #f0f0f0;
+        }
+        .floating-window {
+            position: absolute;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            font-family: "Microsoft YaHei", sans-serif; /* 微软雅黑 */
+            font-size: 18px; /* 对应20号字体 */
+            color: #000; /* 黑色文字 */
+            cursor: move; /* 可拖动效果 */
+        }
+        .exit-tip {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="exit-tip">按任意键退出</div>
+
+    <script>
+        // 文字内容（对应原程序的文本数组）
+        const texts = [
+            "保持好心情", "留点遗憾", "享受此刻", "期待下一次见面",
+            "多喝热水", "照顾好自己", "别熬夜", "今天过得开心嘛",
+            "我想你了", "天凉了，多穿衣服", "记得吃水果","我永远在你身边","我喜欢你"
+        ];
+
+        // 生成随机浅色背景（确保黑色文字清晰）
+        function getRandomBgColor() {
+            while (true) {
+                const r = Math.floor(Math.random() * 256);
+                const g = Math.floor(Math.random() * 256);
+                const b = Math.floor(Math.random() * 256);
+                // 计算亮度（灰度值），只保留亮度足够的颜色
+                const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (luminance > 180) {
+                    return `rgb(${r}, ${g}, ${b})`;
+                }
+            }
+        }
+
+        // 创建浮动窗口
+        function createFloatingWindow() {
+            const win = document.createElement('div');
+            win.className = 'floating-window';
+            // 随机文字
+            win.innerText = texts[Math.floor(Math.random() * texts.length)];
+            // 随机背景色
+            win.style.backgroundColor = getRandomBgColor();
+            // 随机位置（不超出屏幕）
+            const maxX = window.innerWidth - 200;
+            const maxY = window.innerHeight - 100;
+            win.style.left = `${Math.floor(Math.random() * maxX)}px`;
+            win.style.top = `${Math.floor(Math.random() * maxY)}px`;
+            // 随机大小
+            win.style.width = `${200 + Math.floor(Math.random() * 100)}px`;
+            document.body.appendChild(win);
+
+            // 支持拖动（可选功能）
+            let isDragging = false;
+            let offsetX, offsetY;
+            win.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                offsetX = e.clientX - win.offsetLeft;
+                offsetY = e.clientY - win.offsetTop;
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    win.style.left = `${e.clientX - offsetX}px`;
+                    win.style.top = `${e.clientY - offsetY}px`;
+                }
+            });
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+        }
+
+        // 创建30个窗口（类似原程序）
+        for (let i = 0; i < 500; i++) {
+            setTimeout(createFloatingWindow, i * 100); // 间隔创建
+        }
+
+        // 按任意键退出（关闭页面）
+        document.addEventListener('keydown', () => {
+            // 在微信中可关闭当前页面，或跳转回首页
+            window.close(); // 部分浏览器支持，微信中可能需要手动关闭
+        });
+    </script>
+</body>
+</html>
